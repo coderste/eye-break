@@ -6,6 +6,8 @@
     <string>Eye Break</string>
     <key>CFBundleExecutable</key>
     <string>EyeBreak</string>
+    <key>CFBundleIconFile</key>
+    <string>EyeBreak.icns</string>
     <key>CFBundleIdentifier</key>
     <string>local.eyebreak.timer</string>
     <key>CFBundlePackageType</key>

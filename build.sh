@@ -3,8 +3,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 app="$PWD/build/Eye Break.app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Info.plist "$app/Contents/Info.plist"
+cp Resources/EyeBreak.icns "$app/Contents/Resources/"
 
 # Prefer the Command Line Tools' default SDK when multiple SDKs are installed.
 sdk="${SDKROOT:-$(xcode-select -p)/SDKs/MacOSX.sdk}"

@@ -22,3 +22,7 @@ If Eye Break is already running when you rebuild, quit it from the menu bar befo
 3. When the reminder appears, look away from the screen and choose a 2-, 5-, or 10-minute break. A second pop-up lets you know when the break is over.
 
 For a quick check, open **Custom Timer…**, leave **Minutes** blank, enter **30** in **Seconds**, and click **Start Timer**. The look-away reminder should appear after 30 seconds.
+
+## License
+
+Eye Break is licensed under the [MIT License](LICENSE).
