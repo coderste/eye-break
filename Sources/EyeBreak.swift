@@ -42,6 +42,9 @@ private final class MenuBarController: NSObject, NSApplicationDelegate {
             item.target = self
             menu.addItem(item)
         }
+        let custom = NSMenuItem(title: "Custom Timer…", action: #selector(showCustomTimer), keyEquivalent: "")
+        custom.target = self
+        menu.addItem(custom)
         reminder.target = self
         reminder.action = #selector(showBreakReminder)
         menu.addItem(reminder)
@@ -57,7 +60,16 @@ private final class MenuBarController: NSObject, NSApplicationDelegate {
     }
 
     @objc private func startWork(_ sender: NSMenuItem) {
-        start(.init(workMinutes: sender.tag))
+        start(.init(workDuration: .seconds(sender.tag * 60)))
+    }
+
+    @objc private func showCustomTimer() {
+        presentPrompt(title: "Custom timer", message: "Enter whole minutes and 0–59 seconds.") {
+            CustomTimerForm(
+                onCancel: dismissPrompt,
+                onStart: { self.start(.init(workDuration: $0)) }
+            )
+        }
     }
 
     private func start(_ newSession: TimerSession) {
@@ -209,5 +221,55 @@ private final class MenuBarController: NSObject, NSApplicationDelegate {
     private func dismissPrompt() {
         prompt?.close()
         prompt = nil
+    }
+}
+
+private struct CustomTimerForm: View {
+    let onCancel: () -> Void
+    let onStart: (Duration) -> Void
+
+    @State private var minutes = ""
+    @State private var seconds = ""
+    @FocusState private var focusMinutes: Bool
+
+    private var duration: Duration? {
+        guard let minuteCount = Int32(minutes.isEmpty ? "0" : minutes), minuteCount >= 0,
+              let secondCount = Int(seconds.isEmpty ? "0" : seconds), (0...59).contains(secondCount) else {
+            return nil
+        }
+        let totalSeconds = Int(minuteCount) * 60 + secondCount
+        return totalSeconds > 0 ? .seconds(totalSeconds) : nil
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+                GridRow {
+                    Text("Minutes")
+                    Text("Seconds")
+                }
+                .accessibilityHidden(true)
+                GridRow {
+                    TextField("Minutes", text: $minutes, prompt: Text("0"))
+                        .labelsHidden()
+                        .focused($focusMinutes)
+                    TextField("Seconds", text: $seconds, prompt: Text("0"))
+                        .labelsHidden()
+                }
+            }
+            HStack {
+                Spacer()
+                Button("Cancel", action: onCancel)
+                    .keyboardShortcut(.cancelAction)
+                Button("Start Timer") {
+                    if let duration {
+                        onStart(duration)
+                    }
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(duration == nil)
+            }
+        }
+        .defaultFocus($focusMinutes, true)
     }
 }

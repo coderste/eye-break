@@ -10,8 +10,8 @@ enum TimerSession {
     case resting(until: ContinuousClock.Instant)
     case breakFinished
 
-    init(workMinutes: Int, now: ContinuousClock.Instant = .now) {
-        self = .working(until: now.advanced(by: .seconds(workMinutes * 60)))
+    init(workDuration: Duration, now: ContinuousClock.Instant = .now) {
+        self = .working(until: now.advanced(by: workDuration))
     }
 
     init(breakMinutes: Int, now: ContinuousClock.Instant = .now) {
