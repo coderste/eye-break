@@ -20,4 +20,6 @@ swiftc -swift-version 6 -parse-as-library -O \
     Sources/TimerSession.swift Sources/EyeBreak.swift \
     -o "$app/Contents/MacOS/EyeBreak"
 codesign --force --sign - "$app"
+# Let Launch Services detect updates to files inside an existing app bundle.
+touch "$app"
 printf '%s\n' "$app"

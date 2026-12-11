@@ -60,7 +60,11 @@ private final class MenuBarController: NSObject, NSApplicationDelegate {
     }
 
     @objc private func startWork(_ sender: NSMenuItem) {
-        start(.init(workDuration: .seconds(sender.tag * 60)))
+        startWork(minutes: sender.tag)
+    }
+
+    private func startWork(minutes: Int) {
+        start(.init(workDuration: .seconds(minutes * 60)))
     }
 
     @objc private func showCustomTimer() {
@@ -175,9 +179,18 @@ private final class MenuBarController: NSObject, NSApplicationDelegate {
                 }
             }
         case .breakFinished:
-            presentPrompt(title: "Break complete", message: "Start another work timer from the menu bar whenever you’re ready.") {
-                Button("Done", action: self.stopTimer)
-                    .keyboardShortcut(.defaultAction)
+            presentPrompt(title: "Break complete", message: "Choose how long you’d like to work before your next break.") {
+                HStack {
+                    Button("Done", action: self.stopTimer)
+                        .keyboardShortcut(.defaultAction)
+                    Spacer()
+                    ForEach(TimerSession.workMinutes, id: \.self) { minutes in
+                        Button("\(minutes) min") {
+                            self.startWork(minutes: minutes)
+                        }
+                        .accessibilityLabel("Start a \(minutes)-minute work timer")
+                    }
+                }
             }
         default:
             break
